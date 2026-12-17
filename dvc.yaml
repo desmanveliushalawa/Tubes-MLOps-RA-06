@@ -1,0 +1,14 @@
+stages:
+  prepare:
+    cmd: python -m src.data.make_dataset
+    deps:
+      - data/raw/hotel_bookings.csv
+      - src/data/make_dataset.py
+      - src/data/validation.py
+    params:
+      - data
+    outs:
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/test.parquet
+      - data/processed/batch_new.parquet
