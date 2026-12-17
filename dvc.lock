@@ -1,0 +1,49 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m src.data.make_dataset
+    deps:
+    - path: data/raw/hotel_bookings.csv
+      hash: md5
+      md5: 5bf588c5a949443e021fb7c847d31b27
+      size: 16855599
+    - path: src/data/make_dataset.py
+      hash: md5
+      md5: 63e90a96f6ec03725b801f81d186a290
+      size: 1929
+    - path: src/data/validation.py
+      hash: md5
+      md5: 1317f5ead4ed5040ab74cb6865513250
+      size: 884
+    params:
+      params.yaml:
+        data:
+          raw_path: data/raw/hotel_bookings.csv
+          leakage_columns:
+          - reservation_status
+          - reservation_status_date
+          v1_years:
+          - 2015
+          - 2016
+          batch_new_years:
+          - 2017
+          random_state: 42
+          val_size: 0.2
+          test_size: 0.2
+    outs:
+    - path: data/processed/batch_new.parquet
+      hash: md5
+      md5: b6089a505df46a0547fd9daad73358b2
+      size: 397344
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 9095061ebdf6efb6e87b12ed1cc72736
+      size: 227596
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 4c06ed42259bb544e763d74011ec343a
+      size: 627250
+    - path: data/processed/val.parquet
+      hash: md5
+      md5: 8f4154145387c301e4a3dca38f4172a7
+      size: 225725
