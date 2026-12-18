@@ -1,0 +1,25 @@
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.16.2
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlflow.db:/mlflow/mlflow.db
+      - ./mlartifacts:/mlflow/mlartifacts
+    command: >
+      mlflow server --backend-store-uri sqlite:////mlflow/mlflow.db
+      --default-artifact-root /mlflow/mlartifacts --host 0.0.0.0 --port 5000
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - MODEL_NAME=hotel_cancellation_model
+      - MODEL_ALIAS=champion
+    volumes:
+      - ./logs:/app/logs
+      - ./mlartifacts:/mlflow/mlartifacts
+    depends_on:
+      - mlflow
