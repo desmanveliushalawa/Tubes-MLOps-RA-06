@@ -1,38 +1,81 @@
-# Prediksi pembatalan reservasi hotel
+# Hotel Booking Cancellation Prediction (MLOps Pipeline)
 
-## Monitoring dan evaluasi model v1 vs v2
+![CI](https://github.com/desmanveliushalawa/Tubes-MLOps-RA-06/actions/workflows/ci.yml/badge.svg)
 
-Evidently mendeteksi perubahan distribusi pada 6 dari 20 fitur (30%) antara
-47.221 baris data latih dan 40.687 baris tahun 2017. Angka ini di bawah
-ambang 50% untuk drift keseluruhan dataset. Lihat [laporan HTML](reports/drift_report.html)
-atau [hasil JSON](reports/drift_report.json).
+Proyek akhir mata kuliah MLOps — **Kelompok 08 (Tubes-MLOps-RA-06)** untuk memprediksi pembatalan reservasi hotel (*hotel booking cancellation*) menggunakan pipeline MLOps end-to-end.
 
-Kedua model diuji pada 12.207 reservasi yang sama dari tahun 2017. Pembagian
-batch mempertahankan proporsi kelas pembatalan dengan random_state 42.
+## Deskripsi Masalah & Dataset
 
-| Model | Baris latih | F1 | ROC-AUC | Alias setelah evaluasi |
-|---|---:|---:|---:|---|
-| v1 · XGBoost Optuna | 47.221 | 0,6630 | 0,8375 | @champion |
-| v2 · XGBoost | 75.701 | 0,7063 | 0,8754 | @challenger |
+Pembatalan reservasi hotel berdampak langsung pada manajemen okupansi dan pendapatan (*revenue management*). Model klasifikasi biner (`is_canceled`: `0` = tidak batal, `1` = batal) dilatih menggunakan dataset **Hotel Booking Demand** (Antonio et al., 2019 / Kaggle `jessemostipak/hotel-booking-demand`, lisensi **CC BY 4.0**) dengan fitur-fitur seperti `hotel`, `lead_time`, `stays_in_weekend_nights`, `stays_in_week_nights`, `adults`, `adr`, `market_segment`, `deposit_type`, dan `total_of_special_requests`. Kolom *leakage* (`reservation_status`, `reservation_status_date`) dibuang sebelum training.
 
-Tambahan 28.480 reservasi tahun 2017 dan perubahan parameter pada v2
-menghasilkan kenaikan F1 sebesar 4,33 poin persentase. F1 v2 belum mencapai
-ambang promosi 0,78 sehingga v1 tetap menjadi champion. Kedua model berada
-di bawah ambang tersebut pada data evaluasi baru. F1 awal v1 sebesar 0,8031
-berasal dari data uji M2 yang berbeda.
+## Arsitektur Sistem
 
-## Menjalankan M3
+```text
+Raw Data (DVC) ─▶ Validation (Pandera) ─▶ Preprocessing & Training (Scikit-Learn / XGBoost + Optuna)
+                                                  │
+                                                  ▼
+                                         MLflow Tracking & Registry (@champion)
+                                                  │
+                                                  ▼
+                                      FastAPI Serving (/health, /predict) + Docker Compose
+                                                  │
+                                                  ▼
+                                   Evidently Drift Report + GitHub Actions CI (ruff, pytest, docker)
+```
 
-Gunakan environment dengan Evidently 0.7.23 dan pandas 2.3.3 untuk monitoring.
-Siapkan train.parquet dan batch_new.parquet dalam data/processed. Untuk retraining,
-jalankan MLflow di 127.0.0.1:5000 atau atur MLFLOW_TRACKING_URI ke registry
-yang menyimpan hotel_cancellation_model dengan alias champion.
+## Cara Menjalankan dari Nol
+
+1. **Clone repository & masuk ke direktori proyek:**
+   ```bash
+   git clone https://github.com/desmanveliushalawa/Tubes-MLOps-RA-06.git
+   cd Tubes-MLOps-RA-06
+   ```
+
+2. **Pull dataset & artefak DVC:**
+   ```bash
+   dvc pull
+   ```
+
+3. **Jalankan service MLflow & FastAPI dengan Docker Compose:**
+   ```bash
+   docker compose up --build -d
+   ```
+
+4. **Verifikasi endpoint:**
+   - Health check: `http://localhost:8000/health`
+   - Swagger UI: `http://localhost:8000/docs`
+   - MLflow UI: `http://localhost:5000`
+
+## Monitoring & Evaluasi Model (v1 vs v2)
+
+Evidently mendeteksi perubahan distribusi pada 6 dari 20 fitur (30%) antara 47.221 baris data latih (`2015–2016`) dan 40.687 baris data tahun `2017`. Angka ini di bawah ambang 50% untuk drift keseluruhan dataset. Lihat [laporan HTML](reports/drift_report.html) atau [hasil JSON](reports/drift_report.json).
+
+Kedua model diuji pada 12.207 reservasi yang sama dari tahun 2017 (`random_state: 42`):
+
+| Model | Baris Latih | F1-Score | ROC-AUC | Alias Setelah Evaluasi |
+| :--- | ---: | ---: | ---: | :--- |
+| `v1` · XGBoost Optuna | 47.221 | 0,6630 | 0,8375 | `@champion` |
+| `v2` · XGBoost | 75.701 | 0,7063 | 0,8754 | `@challenger` |
+
+Tambahan 28.480 reservasi tahun 2017 dan penyesuaian parameter pada `v2` menghasilkan kenaikan F1 sebesar 4,33 poin persentase. F1 `v2` belum mencapai ambang promosi `0,78` pada batch baru sehingga `v1` tetap menjadi `@champion`. Lihat [MODEL_CARD.md](MODEL_CARD.md) untuk batas penggunaan model.
+
+## Menjalankan Monitoring & Retraining (M3)
 
 ```powershell
 python -m src.monitoring.check_drift
 python -m src.models.retrain
 ```
 
-Setiap retraining mendaftarkan versi baru. Hasil di atas berasal dari eksperimen
-hotel-cancellation-retrain-v2, run `b8394b402672467f91538151da12655d`.
-Lihat [kartu model](MODEL_CARD.md) untuk batas penggunaan.
+## Video Demo
+
+- Link Video Demo: *(akan ditambahkan pada Minggu 15)*
+
+## Pembagian Tugas Kelompok 08
+
+| Nama | NIM | Peran |
+| :--- | :--- | :--- |
+| Desman Velius Halawa | `123450114` | Project Manager & DVC Lead (`dvc.yaml`, review PR, Release `v1.0`) |
+| Wan Nashwa Alhasni Yuska | `123450077` | Data Engineer (DVC dataset, validasi Pandera, split waktu) |
+| Feby Wulandari | `123450046` | Data Analyst (EDA, analisis drift, `preprocess.py`) |
+| Gusti Putu Ferazka | `123450042` | ML Engineer (Training MLflow + Optuna, Evidently, Retrain `v2`) |
+| Arini Putri Elendra | `123450069` | Deploy, QA & Docs Lead (FastAPI, Docker, `pytest`, GitHub Actions CI, `README.md`) |
