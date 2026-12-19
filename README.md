@@ -6,7 +6,7 @@ Proyek akhir mata kuliah MLOps — **Kelompok 08 (Tubes-MLOps-RA-06)** untuk mem
 
 ## Deskripsi Masalah & Dataset
 
-Pembatalan reservasi hotel berdampak langsung pada manajemen okupansi dan pendapatan (*revenue management*). Model klasifikasi biner (`is_canceled`: `0` = tidak batal, `1` = batal) dilatih menggunakan dataset **Hotel Booking Demand** dengan fitur-fitur seperti `hotel`, `lead_time`, `stays_in_weekend_nights`, `stays_in_week_nights`, `adults`, `adr`, `market_segment`, `deposit_type`, dan `total_of_special_requests`.
+Pembatalan reservasi hotel berdampak langsung pada manajemen okupansi dan pendapatan (*revenue management*). Model klasifikasi biner (`is_canceled`: `0` = tidak batal, `1` = batal) dilatih menggunakan dataset **Hotel Booking Demand** (Antonio et al., 2019 / Kaggle `jessemostipak/hotel-booking-demand`, lisensi **CC BY 4.0**) dengan fitur-fitur seperti `hotel`, `lead_time`, `stays_in_weekend_nights`, `stays_in_week_nights`, `adults`, `adr`, `market_segment`, `deposit_type`, dan `total_of_special_requests`. Kolom *leakage* (`reservation_status`, `reservation_status_date`) dibuang sebelum training.
 
 ## Arsitektur Sistem
 
@@ -46,12 +46,25 @@ Raw Data (DVC) ─▶ Validation (Pandera) ─▶ Preprocessing & Training (Scik
    - Swagger UI: `http://localhost:8000/docs`
    - MLflow UI: `http://localhost:5000`
 
-## Perbandingan Model (v1 vs v2)
+## Monitoring & Evaluasi Model (v1 vs v2)
 
-| Versi | Deskripsi | Status |
-| :--- | :--- | :--- |
-| `v1` | Baseline model pada data awal | Archived / Baseline |
-| `v2` | Retrained model setelah evaluasi drift | `@champion` |
+Evidently mendeteksi perubahan distribusi pada 6 dari 20 fitur (30%) antara 47.221 baris data latih (`2015–2016`) dan 40.687 baris data tahun `2017`. Angka ini di bawah ambang 50% untuk drift keseluruhan dataset. Lihat [laporan HTML](reports/drift_report.html) atau [hasil JSON](reports/drift_report.json).
+
+Kedua model diuji pada 12.207 reservasi yang sama dari tahun 2017 (`random_state: 42`):
+
+| Model | Baris Latih | F1-Score | ROC-AUC | Alias Setelah Evaluasi |
+| :--- | ---: | ---: | ---: | :--- |
+| `v1` · XGBoost Optuna | 47.221 | 0,6630 | 0,8375 | `@champion` |
+| `v2` · XGBoost | 75.701 | 0,7063 | 0,8754 | `@challenger` |
+
+Tambahan 28.480 reservasi tahun 2017 dan penyesuaian parameter pada `v2` menghasilkan kenaikan F1 sebesar 4,33 poin persentase. F1 `v2` belum mencapai ambang promosi `0,78` pada batch baru sehingga `v1` tetap menjadi `@champion`. Lihat [MODEL_CARD.md](MODEL_CARD.md) untuk batas penggunaan model.
+
+## Menjalankan Monitoring & Retraining (M3)
+
+```powershell
+python -m src.monitoring.check_drift
+python -m src.models.retrain
+```
 
 ## Video Demo
 
@@ -61,8 +74,8 @@ Raw Data (DVC) ─▶ Validation (Pandera) ─▶ Preprocessing & Training (Scik
 
 | Nama | NIM | Peran |
 | :--- | :--- | :--- |
-| Arini Putri Elendra | 123450069 | Deploy, QA & Docs Lead (FastAPI, Docker, pytest, GitHub Actions CI, README) |
-| Anggota 2 | - | Data & DVC Pipeline |
-| Anggota 3 | - | EDA & Preprocessing |
-| Anggota 4 | - | Modeling & MLflow Tracking |
-| Anggota 5 | - | Drift Monitoring & Retraining |
+| Desman Velius Halawa | `123450114` | Project Manager & DVC Lead (`dvc.yaml`, review PR, Release `v1.0`) |
+| Wan Nashwa Alhasni Yuska | `123450077` | Data Engineer (DVC dataset, validasi Pandera, split waktu) |
+| Feby Wulandari | `123450046` | Data Analyst (EDA, analisis drift, `preprocess.py`) |
+| Gusti Putu Ferazka | `123450042` | ML Engineer (Training MLflow + Optuna, Evidently, Retrain `v2`) |
+| Arini Putri Elendra | `123450069` | Deploy, QA & Docs Lead (FastAPI, Docker, `pytest`, GitHub Actions CI, `README.md`) |
