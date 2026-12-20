@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/desmanveliushalawa/Tubes-MLOps-RA-06/actions/workflows/ci.yml/badge.svg)
 
-Proyek akhir mata kuliah MLOps — **Kelompok 08 (Tubes-MLOps-RA-06)** untuk memprediksi pembatalan reservasi hotel (*hotel booking cancellation*) menggunakan pipeline MLOps end-to-end.
+Proyek akhir mata kuliah MLOps — **Kelompok 06 (Tubes-MLOps-RA-06)** untuk memprediksi pembatalan reservasi hotel (*hotel booking cancellation*) menggunakan pipeline MLOps end-to-end.
 
 ## Deskripsi Masalah & Dataset
 
@@ -70,7 +70,7 @@ python -m src.models.retrain
 
 - Link Video Demo: *(akan ditambahkan pada Minggu 15)*
 
-## Pembagian Tugas Kelompok 08
+## Pembagian Tugas Kelompok 06
 
 | Nama | NIM | Peran |
 | :--- | :--- | :--- |
