@@ -76,6 +76,6 @@ python -m src.models.retrain
 | :--- | :--- | :--- |
 | Desman Velius Halawa | `123450114` | Project Manager & DVC Lead (`dvc.yaml`, review PR, Release `v1.0`) |
 | Wan Nashwa Alhasni Yuska | `123450077` | Data Engineer (DVC dataset, validasi Pandera, split waktu) |
-| Feby Wulandari | `123450046` | Data Analyst (EDA, analisis drift, `preprocess.py`) |
-| Gusti Putu Ferazka | `123450042` | ML Engineer (Training MLflow + Optuna, Evidently, Retrain `v2`) |
+| Feby Wulandari | `123450046` | Data Analyst (EDA, `preprocess.py`, analisis drift Evidently, Retrain `v2`) |
+| Gusti Putu Ferazka | `123450042` | ML Engineer (Training MLflow + Optuna) |
 | Arini Putri Elendra | `123450069` | Deploy, QA & Docs Lead (FastAPI, Docker, `pytest`, GitHub Actions CI, `README.md`) |
