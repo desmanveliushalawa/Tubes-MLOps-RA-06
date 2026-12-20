@@ -65,6 +65,11 @@ Tambahan 28.480 reservasi tahun 2017 dan penyesuaian parameter pada `v2` menghas
 python -m src.monitoring.check_drift
 python -m src.models.retrain
 ```
+## Laporan
+https://drive.google.com/file/d/1_JkaNLVQ0dwgp2XEynOqyKMqpvDtrK6r/view?usp=sharing
+
+## PPT
+https://www.canva.com/design/DAHeRUQELx8/Y_GTfwAdw_MlMI5W6FpIYw/edit
 
 ## Video Demo
 
